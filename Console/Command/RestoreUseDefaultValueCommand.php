@@ -5,6 +5,7 @@ namespace Hackathon\EAVCleaner\Console\Command;
 use Magento\Framework\App\ProductMetadata;
 use Magento\Framework\App\ProductMetadataInterface;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\DB\Sql\Expression;
 use Magento\Framework\Model\ResourceModel\IteratorFactory;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -53,7 +54,7 @@ class RestoreUseDefaultValueCommand extends Command
     /**
      * @inheritdoc
      */
-    protected function configure()
+    protected function configure(): void
     {
         $description = "Restore product's 'Use Default Value' if the non-global value is the same as the global value";
         $this
@@ -219,7 +220,7 @@ class RestoreUseDefaultValueCommand extends Command
             ]);
 
             $nullCountSelect = $dbRead->select()
-                ->from($fullTableName, ['count' => new \Zend_Db_Expr('COUNT(*)')])
+                ->from($fullTableName, ['count' => new Expression('COUNT(*)')])
                 ->where('store_id != ? AND value IS NULL', 0);
             $this->applyFilters($nullCountSelect, $storeId, $attributeId);
             $nullCount = (int)$dbRead->fetchOne($nullCountSelect);

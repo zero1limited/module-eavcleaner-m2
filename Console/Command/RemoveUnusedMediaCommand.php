@@ -147,10 +147,9 @@ class RemoveUnusedMediaCommand extends Command
 
         $directoryIterator = new RecursiveDirectoryIterator($imageDir);
 
-        $imagesToKeep = $connection->select()
-            ->from($mediaGalleryTable, ['value'])
-            ->query()
-            ->fetchAll(\Zend_Db::FETCH_COLUMN);
+        $imagesToKeep = $connection->fetchCol(
+            $connection->select()->from($mediaGalleryTable, ['value'])
+        );
 
         if ($deleteNotInRelation) {
             $mediaGalleryToEntityTable =
@@ -270,7 +269,7 @@ class RemoveUnusedMediaCommand extends Command
     private function printResult(OutputInterface $output, bool $isDryRun, int $countFiles, int $filesize): void
     {
         $actionName = $isDryRun ? 'Would delete' : 'Deleted';
-        $fileSizeInMB = number_format($filesize / 1024 / 1024, '2');
+        $fileSizeInMB = number_format($filesize / 1024 / 1024, 2);
 
         $output->writeln("<info>{$actionName} {$countFiles} unused images. {$fileSizeInMB} MB</info>");
     }

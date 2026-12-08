@@ -57,7 +57,7 @@ class RestoreUseDefaultConfigValueCommand extends Command
     /**
      * @inheritdoc
      */
-    protected function configure()
+    protected function configure(): void
     {
         $description = "Restore config's 'Use Default Value' if the non-global value is the same as the global value";
         $this

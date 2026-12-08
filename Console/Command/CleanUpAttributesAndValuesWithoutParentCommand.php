@@ -8,6 +8,7 @@ use Magento\Customer\Api\AddressMetadataInterface;
 use Magento\Customer\Api\CustomerMetadataInterface;
 use Magento\Eav\Model\ResourceModel\Entity\Type\CollectionFactory as EavEntityTypeCollectionFactory;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\DB\Sql\Expression;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -45,7 +46,7 @@ class CleanUpAttributesAndValuesWithoutParentCommand extends Command
     /**
      * @inheritdoc
      */
-    protected function configure()
+    protected function configure(): void
     {
         //phpcs:ignore Generic.Files.LineLength.TooLong
         $description = 'Remove orphaned attribute values - those which are missing a parent entry (with the corresponding backend_type) in eav_attribute';
@@ -109,7 +110,7 @@ class CleanUpAttributesAndValuesWithoutParentCommand extends Command
 
                 $select = $db->select()
                     ->from($entityValueTable, ['COUNT(*)'])
-                    ->where('attribute_id NOT IN (?)', new \Zend_Db_Expr(
+                    ->where('attribute_id NOT IN (?)', new Expression(
                         $db->select()
                             ->from($eavTable, ['attribute_id'])
                             ->where('entity_type_id = ?', $entityType->getEntityTypeId())
@@ -120,7 +121,7 @@ class CleanUpAttributesAndValuesWithoutParentCommand extends Command
 
                 if (!$isDryRun && $count > 0) {
                     $db->delete($entityValueTable, [
-                        'attribute_id NOT IN (?)' => new \Zend_Db_Expr(
+                        'attribute_id NOT IN (?)' => new Expression(
                             $db->select()
                                 ->from($eavTable, ['attribute_id'])
                                 ->where('entity_type_id = ?', $entityType->getEntityTypeId())
